@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-api
+  labels:
+    app: hello-api
+spec:
+  replicas: 2                  # run two copies (pods)
+  selector:
+    matchLabels:
+      app: hello-api           # this Deployment owns pods with this label
+  template:                    # the blueprint for each pod
+    metadata:
+      labels:
+        app: hello-api
+    spec:
+      containers:
+        - name: hello-api
+          image: heshamzeidneom/hello-api:v1
+          ports:
+            - containerPort: 8080
+          readinessProbe:      # "ready to receive traffic?"
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 3
+          livenessProbe:       # "still alive? if not, restart me"
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
